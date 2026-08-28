@@ -81,11 +81,17 @@ firebase deploy --only firestore:rules
 
 Turning sharing off immediately revokes anonymous access under these rules.
 
-## AI integration roadmap
+## AI integration (read-only MCP)
 
-MindCard does not currently expose an AI write API. The planned approach is **API first, MCP adapter second**: one narrow, versioned service owns authentication, validation, authorization, and tree updates; an MCP server can then expose the same operations without receiving raw Firebase or administrator credentials.
+MindCard now exposes a Vercel-hosted, authenticated MCP endpoint at `/mcp`. It
+provides `mindmap.list`, `mindmap.get`, and `mindmap.search` for the current
+user's MindCard data. The endpoint is read-only: it cannot create, modify, or
+delete maps, and it cannot access project source files. See the [MCP setup
+guide](docs/mcp.md) for Vercel, Codex, and Claude Code configuration.
 
-The first release should begin read-only with `mindmap.list`, `mindmap.get`, and `mindmap.search`. Write access can follow through `mindmap.preview_patch`, `mindmap.apply_patch`, and `mindmap.create_from_markdown` rather than a broad “run arbitrary update” tool.
+The service boundary is deliberately in place before writes are added. Future
+MindCard edits can follow `mindmap.preview_patch`, `mindmap.apply_patch`, and
+`mindmap.create_from_markdown` rather than a broad “run arbitrary update” tool.
 
 Safety requirements for that integration:
 
