@@ -426,7 +426,8 @@ function downloadBlob(blob: Blob, filename: string): void {
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  URL.revokeObjectURL(url);
+  // Revoking in the same tick can cancel the download in Firefox and Safari
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function getMindmapSaveErrorMessage(error: unknown): string {
