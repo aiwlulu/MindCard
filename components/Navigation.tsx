@@ -17,7 +17,7 @@ const MindmapActions = dynamic(() => import("./MindmapActions"), {
 
 function Nav() {
   const { user, loading, logout } = useContext(authContext);
-  const { saveMindmap, exportMindMap, currentMindmapTitle } =
+  const { saveMindmap, exportMindMap, currentMindmapTitle, flushPendingSave } =
     useContext(MindmapContext);
   const router = useRouter();
   const [displayName, setDisplayName] = useState<string | null>(null);
@@ -27,6 +27,8 @@ function Nav() {
   const showSaveButton = isEditorRoute;
 
   const logoutAndRedirect = async () => {
+    // Save the last edits while the user can still write them
+    await flushPendingSave?.();
     await logout();
     router.replace("/");
   };

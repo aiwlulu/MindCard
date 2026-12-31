@@ -91,6 +91,7 @@ const context: MindmapContextValue = {
   setFocusedNodeId: jest.fn(),
   updateNodeHyperlink: jest.fn(),
   exportMindMap: jest.fn(),
+  flushPendingSave: jest.fn().mockResolvedValue(undefined),
 };
 
 describe("Mindmap folder public sharing", () => {

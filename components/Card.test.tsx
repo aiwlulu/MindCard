@@ -32,6 +32,7 @@ const mockContext: Pick<
   currentMindmapTitle: null,
   updateNodeHyperlink: jest.fn(),
   exportMindMap: jest.fn(),
+  flushPendingSave: jest.fn().mockResolvedValue(undefined),
 };
 
 jest.mock("./SweetAlert", () => jest.fn());

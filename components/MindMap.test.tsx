@@ -83,6 +83,7 @@ function createContext(): MindmapContextValue {
     setFocusedNodeId: jest.fn(),
     updateNodeHyperlink: jest.fn().mockResolvedValue(undefined),
     exportMindMap: jest.fn().mockResolvedValue(undefined),
+    flushPendingSave: jest.fn().mockResolvedValue(undefined),
   };
 }
 

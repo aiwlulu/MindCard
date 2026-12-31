@@ -95,6 +95,8 @@ export interface MindmapContextValue {
     hyperlinkData: HyperlinkData | ""
   ) => Promise<void>;
   exportMindMap: (format?: MindmapExportFormat) => Promise<void>;
+  /** Saves edits still waiting on the autosave delay, if any. */
+  flushPendingSave: () => Promise<void>;
 }
 
 // ─── SweetAlert ────────────────────────────────────────────────────────────

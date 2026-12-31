@@ -149,11 +149,16 @@ describe("Navigation sign out", () => {
     mockRouterReplace.mockReset();
   });
 
-  it("leaves for the landing page only after sign-out finishes", async () => {
+  it("saves pending edits, then leaves only after sign-out finishes", async () => {
     let finishSignOut: () => void = () => {};
-    const logout = jest.fn(
-      () => new Promise<void>((resolve) => (finishSignOut = resolve))
-    );
+    const calls: string[] = [];
+    const flushPendingSave = jest.fn(async () => {
+      calls.push("flush");
+    });
+    const logout = jest.fn(() => {
+      calls.push("logout");
+      return new Promise<void>((resolve) => (finishSignOut = resolve));
+    });
 
     render(
       <authContext.Provider
@@ -162,7 +167,7 @@ describe("Navigation sign out", () => {
         }
       >
         <MindmapContext.Provider
-          value={{ saveMindmap: jest.fn(), exportMindMap: jest.fn() } as never}
+          value={{ saveMindmap: jest.fn(), exportMindMap: jest.fn(), flushPendingSave } as never}
         >
           <Navigation />
         </MindmapContext.Provider>
@@ -170,7 +175,8 @@ describe("Navigation sign out", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Sign out/i }));
-    expect(logout).toHaveBeenCalled();
+    await waitFor(() => expect(logout).toHaveBeenCalled());
+    expect(calls).toEqual(["flush", "logout"]);
     expect(mockRouterReplace).not.toHaveBeenCalled();
 
     finishSignOut();

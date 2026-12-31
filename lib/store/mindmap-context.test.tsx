@@ -157,6 +157,41 @@ function FocusExportHarness() {
   );
 }
 
+
+function SwitchMapHarness() {
+  const { mindmapData, currentMindmapId, loadMindmap, updateMindmapData } =
+    useContext(MindmapContext);
+
+  return (
+    <>
+      <output aria-label="Loaded">
+        {currentMindmapId ?? "none"}:{mindmapData?.nodeData.topic ?? "empty"}
+      </output>
+      <button onClick={() => void loadMindmap("map-a")}>Load A</button>
+      <button onClick={() => void loadMindmap("map-b")}>Load B</button>
+      <button
+        onClick={() =>
+          updateMindmapData((current) =>
+            current
+              ? { ...current, nodeData: { ...current.nodeData, topic: "Edited A" } }
+              : current
+          )
+        }
+      >
+        Edit
+      </button>
+    </>
+  );
+}
+
+const storedMap = (topic: string) => ({
+  exists: () => true,
+  data: () => ({
+    isPublic: false,
+    data: { nodeData: { id: "root", root: true, topic } },
+  }),
+});
+
 function readBlobText(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -352,5 +387,79 @@ describe("MindmapProvider", () => {
       URL.revokeObjectURL = originalRevoke;
       clickSpy.mockRestore();
     }
+  });
+  it("saves pending edits before opening another map", async () => {
+    const mockUpdateDoc = (jest.requireMock("firebase/firestore/lite") as {
+      updateDoc: jest.Mock;
+    }).updateDoc;
+    mockUpdateDoc.mockReset().mockResolvedValue(undefined);
+    mockGetDoc.mockImplementation(async ({ id }: { id: string }) =>
+      storedMap(id === "map-a" ? "Map A" : "Map B")
+    );
+
+    render(
+      <authContext.Provider value={{ user: { uid: "user-1" } as never, loading: false } as never}>
+        <MindmapProvider>
+          <SwitchMapHarness />
+        </MindmapProvider>
+      </authContext.Provider>
+    );
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Load A" })));
+    await waitFor(() => expect(screen.getByLabelText("Loaded")).toHaveTextContent("map-a:Map A"));
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    // Leave before the 900ms autosave delay runs out
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Load B" })));
+
+    await waitFor(() => expect(screen.getByLabelText("Loaded")).toHaveTextContent("map-b:Map B"));
+    expect(mockUpdateDoc).toHaveBeenCalledTimes(1);
+    expect(mockUpdateDoc.mock.calls[0][0]).toMatchObject({ id: "map-a" });
+    expect(JSON.stringify(mockUpdateDoc.mock.calls[0][1])).toContain("Edited A");
+  });
+
+  it("ignores a slower load that a newer route replaced", async () => {
+    let finishA: (value: unknown) => void = () => {};
+    mockGetDoc.mockImplementation(({ id }: { id: string }) =>
+      id === "map-a"
+        ? new Promise((resolve) => (finishA = resolve))
+        : Promise.resolve(storedMap("Map B"))
+    );
+
+    render(
+      <authContext.Provider value={{ user: { uid: "user-1" } as never, loading: false } as never}>
+        <MindmapProvider>
+          <SwitchMapHarness />
+        </MindmapProvider>
+      </authContext.Provider>
+    );
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Load A" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Load B" })));
+    await waitFor(() => expect(screen.getByLabelText("Loaded")).toHaveTextContent("map-b:Map B"));
+
+    await act(async () => finishA(storedMap("Map A")));
+    expect(screen.getByLabelText("Loaded")).toHaveTextContent("map-b:Map B");
+  });
+
+  it("warns before unload only while edits are unsaved", async () => {
+    mockGetDoc.mockResolvedValue(storedMap("Map A"));
+    render(
+      <authContext.Provider value={{ user: { uid: "user-1" } as never, loading: false } as never}>
+        <MindmapProvider>
+          <SwitchMapHarness />
+        </MindmapProvider>
+      </authContext.Provider>
+    );
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Load A" })));
+    await waitFor(() => expect(screen.getByLabelText("Loaded")).toHaveTextContent("map-a:Map A"));
+
+    const clean = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(clean);
+    expect(clean.defaultPrevented).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const dirty = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(dirty);
+    expect(dirty.defaultPrevented).toBe(true);
   });
 });

@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -66,6 +67,7 @@ export const MindmapContext = createContext<MindmapContextValue>({
   setFocusedNodeId: () => {},
   updateNodeHyperlink: async () => {},
   exportMindMap: async () => {},
+  flushPendingSave: async () => {},
 });
 
 export function MindmapProvider({ children }: { children: React.ReactNode }) {
@@ -176,6 +178,34 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timeoutId);
   }, [currentMindmapId, isDirty, mindmapData, saveMindmap]);
 
+  // Lets callers save edits still waiting on the autosave delay before they move on.
+  const pendingSaveRef = useRef<(() => Promise<void>) | null>(null);
+  useEffect(() => {
+    pendingSaveRef.current =
+      isDirty && currentMindmapId && mindmapData
+        ? () => saveMindmap({ silent: true })
+        : null;
+  }, [currentMindmapId, isDirty, mindmapData, saveMindmap]);
+
+  const flushPendingSave = useCallback(async () => {
+    const save = pendingSaveRef.current;
+    pendingSaveRef.current = null;
+    if (save) await save();
+  }, []);
+
+  // Warn before a reload or tab close drops edits that have not reached Firestore.
+  useEffect(() => {
+    if (!isDirty && saveStatus !== "saving") return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty, saveStatus]);
+
+  const latestLoadRef = useRef(0);
+
   // Focus only counts while its node exists (it can be deleted or replaced via Markdown).
   const activeFocusedNodeId = useMemo(() => {
     if (!focusedNodeId) return null;
@@ -184,9 +214,13 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
   }, [focusedNodeId, mindmapData]);
 
   const loadMindmap = useCallback(async (id: string): Promise<MindmapData | null> => {
+    const loadId = ++latestLoadRef.current;
+    await flushPendingSave();
     setSaveStatus("idle");
     try {
       const snapshot = await getDoc(doc(db, "mindmaps", id));
+      // A newer route started loading; drop this stale result.
+      if (loadId !== latestLoadRef.current) return null;
       if (!snapshot.exists()) {
         setMindmapData(null);
         setCurrentMindmapId(null);
@@ -212,16 +246,19 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
       setSaveStatus("saved");
       return normalized;
     } catch {
+      if (loadId !== latestLoadRef.current) return null;
       setSaveStatus("error");
       setIsCurrentMindmapPublic(false);
       toast.error("Error loading mind map.");
       return null;
     }
-  }, []);
+  }, [flushPendingSave]);
 
   const getAllMindmaps = useCallback(
     async (excludeId?: string): Promise<FirestoreMindmapDoc[]> => {
       if (!user) return [];
+      // List titles and previews should include edits still waiting to autosave.
+      await flushPendingSave();
 
       try {
         const mindmapsQuery = query(
@@ -257,7 +294,7 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
         return [];
       }
     },
-    [user]
+    [flushPendingSave, user]
   );
 
   const updateNodeHyperlink = useCallback(
@@ -359,12 +396,14 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
       setFocusedNodeId,
       updateNodeHyperlink,
       exportMindMap,
+      flushPendingSave,
     }),
     [
       activeFocusedNodeId,
       currentMindmapId,
       currentMindmapTitle,
       exportMindMap,
+      flushPendingSave,
       getAllMindmaps,
       loadMindmap,
       mindmapData,
