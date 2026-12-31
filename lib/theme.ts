@@ -47,8 +47,51 @@ export function applyTheme(theme: ResolvedTheme): void {
   document.documentElement.style.colorScheme = theme;
 }
 
-/** Runs before hydration so the first paint already uses the saved theme. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var s=localStorage.getItem(k);var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
+export type PaletteName = "calm" | "classic";
+
+export const PALETTE_STORAGE_KEY = "mindcard:palette";
+export const DEFAULT_PALETTE: PaletteName = "calm";
+
+export function isPaletteName(value: unknown): value is PaletteName {
+  return value === "calm" || value === "classic";
+}
+
+export function readStoredPalette(): PaletteName {
+  if (typeof window === "undefined") return DEFAULT_PALETTE;
+  try {
+    const stored = window.localStorage.getItem(PALETTE_STORAGE_KEY);
+    return isPaletteName(stored) ? stored : DEFAULT_PALETTE;
+  } catch {
+    return DEFAULT_PALETTE;
+  }
+}
+
+export function writeStoredPalette(palette: PaletteName): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (palette === DEFAULT_PALETTE) {
+      window.localStorage.removeItem(PALETTE_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(PALETTE_STORAGE_KEY, palette);
+    }
+  } catch {
+    // Storage can be unavailable in private browsing contexts.
+  }
+}
+
+export function applyPalette(palette: PaletteName): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.palette = palette;
+}
+
+export function readDocumentPalette(): PaletteName {
+  if (typeof document === "undefined") return DEFAULT_PALETTE;
+  const value = document.documentElement.dataset.palette;
+  return isPaletteName(value) ? value : DEFAULT_PALETTE;
+}
+
+/** Runs before hydration so the first paint already uses the saved theme and palette. */
+export const THEME_BOOT_SCRIPT = `(function(){var d=document.documentElement;try{var p=localStorage.getItem("${PALETTE_STORAGE_KEY}");d.dataset.palette=p==="calm"||p==="classic"?p:"${DEFAULT_PALETTE}";}catch(e){d.dataset.palette="${DEFAULT_PALETTE}";}try{var k="${THEME_STORAGE_KEY}";var s=localStorage.getItem(k);var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.dataset.theme=t;d.style.colorScheme=t;}catch(e){d.dataset.theme="light";}})();`;
 
 export function readDocumentTheme(): ResolvedTheme {
   if (typeof document === "undefined") return "light";

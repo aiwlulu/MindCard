@@ -10,6 +10,7 @@ import {
 } from "@/lib/mindmap/layout";
 import {
   getBranchColor,
+  getBranchLineColor,
   getBranchStrokeWidth,
   isFilledTopic,
 } from "@/lib/mindmap/colors";
@@ -26,7 +27,7 @@ import {
 } from "@/lib/mindmap/tree";
 import { toPublicMindmapNode } from "@/lib/mindmap/public";
 import { useTheme } from "@/lib/store/theme-context";
-import type { ResolvedTheme } from "@/lib/theme";
+import type { PaletteName, ResolvedTheme } from "@/lib/theme";
 import type { NodeData } from "@/lib/types";
 import {
   anchorInViewBox,
@@ -68,7 +69,7 @@ export default function PublicMindMapViewer({ root: sourceRoot }: PublicMindMapV
   const dragRef = useRef<DragState | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const layout = useMemo(() => layoutMindmap(root), [root]);
-  const { theme } = useTheme();
+  const { theme, palette } = useTheme();
   // Keep 100% at real pixel size by never letting the viewBox shrink below the pane.
   const viewBox = {
     width: Math.max(layout.width, bounds?.width ?? 0),
@@ -143,7 +144,7 @@ export default function PublicMindMapViewer({ root: sourceRoot }: PublicMindMapV
   const exportPng = async () => {
     try {
       downloadBlob(
-        await buildMindmapPng(root, 2, { theme }),
+        await buildMindmapPng(root, 2, { theme, palette }),
         `MindCard-${sanitizeFilename(root.topic)}.png`
       );
     } catch {
@@ -265,13 +266,13 @@ export default function PublicMindMapViewer({ root: sourceRoot }: PublicMindMapV
                 key={`${edge.parentId}-${edge.childId}`}
                 d={connectorPath(edge.startX, edge.startY, edge.endX, edge.endY)}
                 fill="none"
-                stroke={getBranchColor(edge.branchIndex, edge.depth, theme)}
+                stroke={getBranchLineColor(edge.branchIndex, edge.depth, theme, palette)}
                 strokeWidth={getBranchStrokeWidth(edge.depth)}
                 className="mindmap-edge"
               />
             ))}
             {layout.nodes.map((item) => (
-              <PublicNode key={item.node.id} item={item} theme={theme} onToggle={toggleBranch} />
+              <PublicNode key={item.node.id} item={item} theme={theme} palette={palette} onToggle={toggleBranch} />
             ))}
             </g>
           </g>
@@ -306,10 +307,12 @@ export default function PublicMindMapViewer({ root: sourceRoot }: PublicMindMapV
 function PublicNode({
   item,
   theme,
+  palette,
   onToggle,
 }: {
   item: LayoutNode;
   theme: ResolvedTheme;
+  palette: PaletteName;
   onToggle: (node: NodeData) => void;
 }) {
   const { node, x, y, width, height, depth, lines, branchIndex } = item;
@@ -321,7 +324,7 @@ function PublicNode({
   const textAnchor = filled ? "middle" : "start";
   const lineY = contentTop + topicHeight + 1;
   const anchorY = filled ? height / 2 : lineY;
-  const branchColor = getBranchColor(branchIndex, depth, theme);
+  const branchColor = getBranchColor(branchIndex, depth, theme, palette);
   const shapeRadius = Math.min(depth === 0 ? 14 : 10, height / 2);
 
   return (

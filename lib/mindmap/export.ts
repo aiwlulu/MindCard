@@ -1,5 +1,5 @@
 import type { NodeData } from "@/lib/types";
-import type { ResolvedTheme } from "@/lib/theme";
+import { DEFAULT_PALETTE, type PaletteName, type ResolvedTheme } from "@/lib/theme";
 import {
   layoutMindmap,
   NODE_LINE_HEIGHT,
@@ -8,9 +8,10 @@ import {
 } from "./layout";
 import {
   getBranchColor,
+  getBranchLineColor,
   getBranchStrokeWidth,
+  getMapPalette,
   isFilledTopic,
-  MAP_PALETTES,
 } from "./colors";
 import {
   countDescendants,
@@ -25,6 +26,7 @@ const FONT_STACK =
 
 export interface ExportOptions {
   theme?: ResolvedTheme;
+  palette?: PaletteName;
 }
 
 export function buildMindmapSvg(
@@ -32,24 +34,34 @@ export function buildMindmapSvg(
   options: ExportOptions = {}
 ): string {
   const theme = options.theme ?? "light";
-  const palette = MAP_PALETTES[theme];
+  const paletteName = options.palette ?? DEFAULT_PALETTE;
+  const palette = getMapPalette(theme, paletteName);
   const layout = layoutMindmap(root);
   const edgeMarkup = layout.edges
     .map((edge) => {
-      const branchColor = getBranchColor(edge.branchIndex, edge.depth, theme);
+      const branchColor = getBranchLineColor(
+        edge.branchIndex,
+        edge.depth,
+        theme,
+        paletteName
+      );
       return `<path d="${connectorPath(edge.startX, edge.startY, edge.endX, edge.endY)}" fill="none" stroke="${branchColor}" stroke-width="${getBranchStrokeWidth(edge.depth)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     })
     .join("");
   const nodeMarkup = layout.nodes
-    .map((item) => renderNode(item, theme))
+    .map((item) => renderNode(item, theme, paletteName))
     .join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-label="${escapeXml(root.topic)}"><rect width="100%" height="100%" fill="${palette.canvas}"/>${edgeMarkup}${nodeMarkup}</svg>`;
 }
 
-function renderNode(item: LayoutNode, theme: ResolvedTheme): string {
+function renderNode(
+  item: LayoutNode,
+  theme: ResolvedTheme,
+  paletteName: PaletteName
+): string {
   const { node, x, y, width, height, lines, richLines, depth, branchIndex } = item;
-  const palette = MAP_PALETTES[theme];
+  const palette = getMapPalette(theme, paletteName);
   const filled = isFilledTopic(depth);
   const topicBlockHeight = lines.length * NODE_LINE_HEIGHT;
   const linkCount =
@@ -59,7 +71,7 @@ function renderNode(item: LayoutNode, theme: ResolvedTheme): string {
   const textX = filled ? x + width / 2 : x + 8;
   const textAnchor = filled ? "middle" : "start";
   const firstBaseline = y + contentTop + 16;
-  const branchColor = getBranchColor(branchIndex, depth, theme);
+  const branchColor = getBranchColor(branchIndex, depth, theme, paletteName);
   const textFill =
     depth === 0
       ? palette.rootText

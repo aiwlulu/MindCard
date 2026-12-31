@@ -3,7 +3,7 @@
 import React from "react";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { useTheme } from "@/lib/store/theme-context";
-import type { ThemePreference } from "@/lib/theme";
+import type { PaletteName, ThemePreference } from "@/lib/theme";
 import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "./Icons";
 
 const OPTIONS: { value: ThemePreference; label: string; Icon: typeof SunIcon }[] = [
@@ -12,8 +12,14 @@ const OPTIONS: { value: ThemePreference; label: string; Icon: typeof SunIcon }[]
   { value: "system", label: "System", Icon: MonitorIcon },
 ];
 
+// Swatches preview each palette's first branch colours.
+const PALETTES: { value: PaletteName; label: string; swatch: string[] }[] = [
+  { value: "calm", label: "Calm Blue", swatch: ["#509ee3", "#88bf4d", "#f9d45c"] },
+  { value: "classic", label: "Classic", swatch: ["#4f5bd5", "#e35d73", "#2fa37a"] },
+];
+
 export default function ThemeToggle() {
-  const { preference, theme, setPreference } = useTheme();
+  const { preference, theme, setPreference, palette, setPalette } = useTheme();
   const CurrentIcon = theme === "dark" ? MoonIcon : SunIcon;
 
   return (
@@ -26,6 +32,7 @@ export default function ThemeToggle() {
         <CurrentIcon size={18} />
       </MenuButton>
       <MenuItems anchor="bottom end" className="menu-panel theme-toggle-menu">
+        <p className="menu-heading" aria-hidden="true">Appearance</p>
         {OPTIONS.map(({ value, label, Icon }) => (
           <MenuItem key={value}>
             <button
@@ -36,6 +43,28 @@ export default function ThemeToggle() {
               <Icon size={16} />
               <span>{label}</span>
               {preference === value ? (
+                <CheckIcon size={14} className="menu-item-check" />
+              ) : null}
+            </button>
+          </MenuItem>
+        ))}
+        <hr className="menu-divider" />
+        <p className="menu-heading" aria-hidden="true">Colors</p>
+        {PALETTES.map(({ value, label, swatch }) => (
+          <MenuItem key={value}>
+            <button
+              type="button"
+              aria-label={`${label} colors`}
+              className={`menu-item${palette === value ? " is-selected" : ""}`}
+              onClick={() => setPalette(value)}
+            >
+              <i className="palette-swatch" aria-hidden="true">
+                {swatch.map((color) => (
+                  <b key={color} style={{ background: color }} />
+                ))}
+              </i>
+              <span>{label}</span>
+              {palette === value ? (
                 <CheckIcon size={14} className="menu-item-check" />
               ) : null}
             </button>

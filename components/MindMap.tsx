@@ -36,7 +36,7 @@ import {
 } from "./Icons";
 import { MindmapContext } from "@/lib/store/mindmap-context";
 import { useTheme } from "@/lib/store/theme-context";
-import type { ResolvedTheme } from "@/lib/theme";
+import type { PaletteName, ResolvedTheme } from "@/lib/theme";
 import {
   layoutMindmap,
   NODE_MAX_WIDTH,
@@ -46,6 +46,7 @@ import {
 } from "@/lib/mindmap/layout";
 import {
   getBranchColor,
+  getBranchLineColor,
   getBranchStrokeWidth,
   isFilledTopic,
 } from "@/lib/mindmap/colors";
@@ -255,7 +256,7 @@ export default function MindMap({ id }: MindMapProps) {
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [svgBounds, setSvgBounds] = useState<ViewportBounds | null>(null);
-  const { theme } = useTheme();
+  const { theme, palette } = useTheme();
 
   const routeMatchesLoadedMap = !id || currentMindmapId === id;
   const fullRoot = routeMatchesLoadedMap
@@ -1857,7 +1858,7 @@ export default function MindMap({ id }: MindMapProps) {
                     key={`${edge.parentId}-${edge.childId}`}
                     d={connectorPath(edge.startX, edge.startY, edge.endX, edge.endY)}
                     fill="none"
-                    stroke={getBranchColor(edge.branchIndex, edge.depth, theme)}
+                    stroke={getBranchLineColor(edge.branchIndex, edge.depth, theme, palette)}
                     strokeWidth={getBranchStrokeWidth(edge.depth)}
                     data-branch-index={edge.branchIndex}
                     className={`mindmap-edge mindmap-edge-${edge.side}`}
@@ -1879,6 +1880,7 @@ export default function MindMap({ id }: MindMapProps) {
                     editing={editingNodeId === item.node.id}
                     editingTopic={editingTopic}
                     theme={theme}
+                    palette={palette}
                     onSelect={selectNodeFromPointer}
                     onEdit={startEditing}
                     onEditTopic={setEditingTopic}
@@ -2163,6 +2165,7 @@ interface MindMapNodeProps {
   editing: boolean;
   editingTopic: string;
   theme: ResolvedTheme;
+  palette: PaletteName;
   onSelect: (node: NodeData, additive?: boolean) => void;
   onEdit: (node: NodeData) => void;
   onEditTopic: (topic: string) => void;
@@ -2184,6 +2187,7 @@ function MindMapNode({
   editing,
   editingTopic,
   theme,
+  palette,
   onSelect,
   onEdit,
   onEditTopic,
@@ -2211,7 +2215,7 @@ function MindMapNode({
   const underlineY = contentTop + topicBlockHeight + 1;
   const anchorY = filled ? height / 2 : underlineY;
   const collapseX = width + 12;
-  const branchColor = getBranchColor(branchIndex, depth, theme);
+  const branchColor = getBranchColor(branchIndex, depth, theme, palette);
   const shapeRadius = Math.min(isRoot ? 14 : 10, height / 2);
   const hiddenDescendantCount = node.children?.length
     ? countDescendants(node)

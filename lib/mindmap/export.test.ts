@@ -34,7 +34,7 @@ describe("mind map exports", () => {
   });
 
   it("serializes an escaped SVG with connectors and card links", () => {
-    const svg = buildMindmapSvg(root);
+    const svg = buildMindmapSvg(root, { palette: "classic" });
 
     expect(svg).toContain("A &lt; Root &gt;");
     expect(svg).toContain("Child &amp; detail");
@@ -46,6 +46,18 @@ describe("mind map exports", () => {
     expect(svg).toContain('stroke="#ef8a3a"');
     expect(svg).toContain('stroke-width="3"');
     expect(svg).toContain('target="_blank"');
+  });
+
+  it("draws Calm Blue by default with dark labels and darker first-level lines", () => {
+    const svg = buildMindmapSvg(root);
+
+    expect(svg).toContain('fill="#f9fbfc"');
+    expect(svg).toContain('fill="#88bf4d"');
+    // Green fill stays the Metabase accent; its connector uses the darker shade.
+    expect(svg).toContain('stroke="#78a844"');
+    expect(svg).not.toContain('stroke="#88bf4d"');
+    expect(svg).toContain('fill="#1c2a35"');
+    expect(svg).not.toContain("#e35d73");
   });
 
   it("exports the visible canvas while keeping collapsed descendants in Markdown", () => {

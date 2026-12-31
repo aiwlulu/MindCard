@@ -16,9 +16,13 @@ import {
   TrashIcon,
 } from "./Icons";
 import MindMapLoader from "./MindMapLoader";
-import { getBranchColor, MAP_PALETTES } from "@/lib/mindmap/colors";
+import {
+  getBranchColor,
+  getBranchLineColor,
+  getMapPalette,
+} from "@/lib/mindmap/colors";
 import { useTheme } from "@/lib/store/theme-context";
-import type { ResolvedTheme } from "@/lib/theme";
+import type { PaletteName, ResolvedTheme } from "@/lib/theme";
 import type { MindmapListItem } from "@/lib/types";
 
 type MindMapSortMode = "created" | "updated";
@@ -79,7 +83,7 @@ function MindMapList({
   onCopyPublicLink,
 }: MindMapListProps) {
   const router = useRouter();
-  const { theme } = useTheme();
+  const { theme, palette } = useTheme();
   const searchParams = useSearchParams();
   const routePage = parseInt(searchParams.get("page") ?? "1", 10) || 1;
   const [page, setPage] = useState({ selected: routePage, fromRoute: routePage });
@@ -307,7 +311,7 @@ function MindMapList({
               aria-label={`Open ${map.title}`}
               onClick={() => handleMindMapSelect(map.id)}
             >
-              <MapPreview branches={map.branches ?? []} theme={theme} />
+              <MapPreview branches={map.branches ?? []} theme={theme} palette={palette} />
               <div className="mindmap-list-card-copy">
                 <h2>{map.title}</h2>
               </div>
@@ -412,9 +416,11 @@ const PREVIEW_LINK_WIDTH = 40;
 function MapPreview({
   branches,
   theme,
+  palette,
 }: {
   branches: string[];
   theme: ResolvedTheme;
+  palette: PaletteName;
 }) {
   const shown = branches.slice(0, PREVIEW_BRANCH_LIMIT);
   const hiddenCount = branches.length - shown.length;
@@ -430,7 +436,10 @@ function MapPreview({
 
   const height = shown.length * PREVIEW_ROW + (shown.length - 1) * PREVIEW_GAP;
   const rootY = height / 2;
-  const colors = shown.map((_, index) => getBranchColor(index, 1, theme));
+  const colors = shown.map((_, index) => getBranchColor(index, 1, theme, palette));
+  const lineColors = shown.map((_, index) =>
+    getBranchLineColor(index, 1, theme, palette)
+  );
 
   return (
     <div className={`mindmap-list-thumb${hiddenCount > 0 ? " has-more" : ""}`}>
@@ -447,7 +456,7 @@ function MapPreview({
             <path
               key={index}
               d={`M14 ${rootY} C28 ${rootY} 24 ${y} ${PREVIEW_LINK_WIDTH} ${y}`}
-              stroke={colors[index]}
+              stroke={lineColors[index]}
             />
           );
         })}
@@ -460,7 +469,7 @@ function MapPreview({
               key={index}
               style={{
                 background: colors[index],
-                color: MAP_PALETTES[theme].firstLevelText,
+                color: getMapPalette(theme, palette).firstLevelText,
               }}
             >
               {topic}

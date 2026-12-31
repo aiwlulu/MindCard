@@ -40,8 +40,11 @@ const DEMO_TREE: NodeData = {
 
 // Renders the real map engine so the landing page always matches the product.
 export default function LandingPreview() {
-  const { theme } = useTheme();
-  const svg = useMemo(() => buildMindmapSvg(DEMO_TREE, { theme }), [theme]);
+  const { theme, palette } = useTheme();
+  const svg = useMemo(
+    () => buildMindmapSvg(DEMO_TREE, { theme, palette }),
+    [palette, theme]
+  );
   const markdown = useMemo(() => convertToMarkdown(DEMO_TREE), []);
 
   return (

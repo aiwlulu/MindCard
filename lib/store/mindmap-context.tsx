@@ -39,7 +39,7 @@ import {
 } from "@/lib/mindmap/tree";
 import { toPublicMindmapData } from "@/lib/mindmap/public";
 import { stripBoldMarkers } from "@/lib/mindmap/richtext";
-import { readDocumentTheme } from "@/lib/theme";
+import { readDocumentPalette, readDocumentTheme } from "@/lib/theme";
 import type {
   FirestoreMindmapDoc,
   HyperlinkData,
@@ -357,7 +357,10 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
         }
 
         // Exports mirror the theme the user is currently looking at.
-        const exportOptions = { theme: readDocumentTheme() };
+        const exportOptions = {
+          theme: readDocumentTheme(),
+          palette: readDocumentPalette(),
+        };
         if (format === "png") {
           downloadBlob(
             await buildMindmapPng(root, 2, exportOptions),

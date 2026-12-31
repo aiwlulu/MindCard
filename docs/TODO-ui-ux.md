@@ -15,9 +15,9 @@ scope for that change. Roughly ordered by expected impact.
       of the per-character estimate in `getEditingBoxSize` so CJK and long
       English lines never overflow the pill.
 - [ ] **Minimap** in the bottom-left for maps wider than the pane.
-- [ ] **Multiple map themes.** `MAP_PALETTES` already separates branch colours
-      from chrome; expose two or three presets (Classic, Fresh, Mono) in the
-      More menu and persist per map.
+- [ ] **Multiple map themes.** Calm Blue (default, adapted from Metabase's
+      open-source palette) and Classic ship as a per-browser choice in the
+      theme menu (2027-01-01). Still open: more presets and a per-map setting.
 - [ ] **Left-growing / balanced layout** so large maps can grow on both sides
       of the root like XMind.
 - [ ] **Topic notes and icons.** Optional note text and a small icon picker per

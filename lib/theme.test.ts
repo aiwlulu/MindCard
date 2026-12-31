@@ -1,4 +1,9 @@
 import {
+  DEFAULT_PALETTE,
+  PALETTE_STORAGE_KEY,
+  readStoredPalette,
+  THEME_BOOT_SCRIPT,
+  writeStoredPalette,
   isThemePreference,
   readStoredTheme,
   resolveTheme,
@@ -37,5 +42,42 @@ describe("theme preferences", () => {
     expect(resolveTheme("dark")).toBe("dark");
     // The jsdom matchMedia stub reports a light OS theme.
     expect(resolveTheme("system")).toBe("light");
+  });
+});
+
+describe("color palettes", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    delete document.documentElement.dataset.palette;
+  });
+
+  it("defaults to Calm Blue and ignores unknown values", () => {
+    expect(DEFAULT_PALETTE).toBe("calm");
+    expect(readStoredPalette()).toBe("calm");
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, "neon");
+    expect(readStoredPalette()).toBe("calm");
+  });
+
+  it("stores Classic and clears the key when returning to the default", () => {
+    writeStoredPalette("classic");
+    expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe("classic");
+    expect(readStoredPalette()).toBe("classic");
+
+    writeStoredPalette("calm");
+    expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBeNull();
+  });
+
+  it("applies the saved palette before first paint", () => {
+    const boot = new Function(THEME_BOOT_SCRIPT);
+    boot();
+    expect(document.documentElement.dataset.palette).toBe("calm");
+
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, "classic");
+    boot();
+    expect(document.documentElement.dataset.palette).toBe("classic");
+
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, "<script>");
+    boot();
+    expect(document.documentElement.dataset.palette).toBe("calm");
   });
 });
