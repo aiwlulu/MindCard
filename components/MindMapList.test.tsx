@@ -219,6 +219,25 @@ describe("MindMapList pagination", () => {
     expect(mockRouterReplace).toHaveBeenCalledWith("/mindmap/?page=2");
   });
 
+  it("keeps ?page= while the list loads after coming back from a map", () => {
+    mockPage = "3";
+    const props = {
+      onMindMapCreate: jest.fn(),
+      onDeleteMindMap: jest.fn(),
+      onTogglePublic: jest.fn(),
+      onCopyPublicLink: jest.fn(),
+    };
+    const view = render(<MindMapList mindMaps={[]} isLoading {...props} />);
+
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+
+    view.rerender(<MindMapList mindMaps={mindMaps} isLoading={false} {...props} />);
+
+    expect(screen.getByText("Map 41")).toBeInTheDocument();
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+  });
+
   it("shows public sharing state and keeps share actions inside the folder", () => {
     const onTogglePublic = jest.fn();
     const onCopyPublicLink = jest.fn();

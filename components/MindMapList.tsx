@@ -144,9 +144,10 @@ function MindMapList({
   const currentPage = Math.min(page.selected, lastAvailablePage);
 
   useEffect(() => {
-    if (page.selected <= lastAvailablePage) return;
+    // The list is empty while loading; clamping then would drop ?page= on Back
+    if (isLoading || page.selected <= lastAvailablePage) return;
     router.replace(`/mindmap/?page=${lastAvailablePage}`);
-  }, [lastAvailablePage, page.selected, router]);
+  }, [isLoading, lastAvailablePage, page.selected, router]);
 
   const handleMindMapSelect = (id: string) => {
     router.push(`/mindmap/${id}`);
