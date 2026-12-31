@@ -3,7 +3,6 @@ import RootLayout from "./layout";
 
 jest.mock("./globals.css", () => ({}));
 jest.mock("next/font/local", () => () => ({ variable: "font-figtree-var" }));
-jest.mock("./head", () => () => null);
 jest.mock("@/components/ToastProvider", () => () => null);
 jest.mock("@/components/Navigation", () => () => null);
 jest.mock("@/lib/store/auth-context", () => ({

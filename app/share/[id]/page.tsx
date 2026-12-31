@@ -44,7 +44,6 @@ export default function PublicMindMapPage({ params }: PageProps) {
           return;
         }
         const data = normalizeMindmapData(stored.data);
-        document.title = `${data.nodeData.topic} | MindCard public view`;
         setResolved({ id, state: { status: "ready", data } });
       })
       .catch(() => {
@@ -53,7 +52,6 @@ export default function PublicMindMapPage({ params }: PageProps) {
 
     return () => {
       active = false;
-      document.title = "MindCard";
     };
   }, [id]);
 
