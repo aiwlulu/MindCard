@@ -26,9 +26,9 @@ function Nav() {
   const isEditorRoute = pathname.startsWith("/mindmap/") && pathname.length > 9;
   const showSaveButton = isEditorRoute;
 
-  const logoutAndRedirect = () => {
-    logout();
-    router.push("/");
+  const logoutAndRedirect = async () => {
+    await logout();
+    router.replace("/");
   };
 
   const navigateToMindmap = () => {

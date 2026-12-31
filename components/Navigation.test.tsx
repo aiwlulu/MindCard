@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Navigation from "./Navigation";
 import { authContext } from "@/lib/store/auth-context";
 import { MindmapContext } from "@/lib/store/mindmap-context";
@@ -7,10 +7,11 @@ import type { MindmapContextValue } from "@/lib/types";
 
 let mockPathname = "/mindmap/map-1";
 const mockRouterPush = jest.fn();
+const mockRouterReplace = jest.fn();
 
 jest.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
-  useRouter: () => ({ push: mockRouterPush }),
+  useRouter: () => ({ push: mockRouterPush, replace: mockRouterReplace }),
 }));
 
 jest.mock("next/image", () => ({
@@ -139,5 +140,40 @@ describe("Navigation save shortcut ownership", () => {
     fireEvent.click(screen.getByText("MindCard"));
     expect(mockRouterPush).toHaveBeenCalledWith("/");
     expect(mockRouterPush).not.toHaveBeenCalledWith("/mindmap");
+  });
+});
+
+describe("Navigation sign out", () => {
+  beforeEach(() => {
+    mockPathname = "/mindmap";
+    mockRouterReplace.mockReset();
+  });
+
+  it("leaves for the landing page only after sign-out finishes", async () => {
+    let finishSignOut: () => void = () => {};
+    const logout = jest.fn(
+      () => new Promise<void>((resolve) => (finishSignOut = resolve))
+    );
+
+    render(
+      <authContext.Provider
+        value={
+          { user: { uid: "user-1", displayName: "Lulu" }, loading: false, logout } as never
+        }
+      >
+        <MindmapContext.Provider
+          value={{ saveMindmap: jest.fn(), exportMindMap: jest.fn() } as never}
+        >
+          <Navigation />
+        </MindmapContext.Provider>
+      </authContext.Provider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/i }));
+    expect(logout).toHaveBeenCalled();
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+
+    finishSignOut();
+    await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith("/"));
   });
 });

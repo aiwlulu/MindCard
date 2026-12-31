@@ -18,7 +18,7 @@ export const authContext = createContext<AuthContextValue>({
   googleLoginHandler: async () => {},
   registerWithEmailAndPassword: async () => {},
   loginWithEmailAndPassword: async () => {},
-  logout: () => {},
+  logout: async () => {},
 });
 
 export default function AuthContextProvider({
@@ -59,8 +59,8 @@ export default function AuthContextProvider({
     await signInWithEmailAndPassword(auth, email, password);
   };
 
-  const logout = () => {
-    void signOut(auth);
+  const logout = async () => {
+    await signOut(auth);
   };
 
   const values: AuthContextValue = {

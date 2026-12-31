@@ -51,7 +51,7 @@ export interface AuthContextValue {
     email: string,
     password: string
   ) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 // ─── Mindmap context ───────────────────────────────────────────────────────

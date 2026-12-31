@@ -8,7 +8,7 @@ let mockPathname = "/";
 
 jest.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
-  useRouter: () => ({ push: mockRouterPush }),
+  useRouter: () => ({ push: mockRouterPush, replace: mockRouterPush }),
 }));
 
 jest.mock("./Authentication", () => function MockAuthentication() {
@@ -58,7 +58,8 @@ describe("ProtectedRoute", () => {
       </authContext.Provider>
     );
 
-    expect(screen.getByText("Authentication form")).toBeInTheDocument();
+    expect(screen.getByText("Loading")).toBeInTheDocument();
+    expect(screen.queryByText("Authentication form")).not.toBeInTheDocument();
     expect(screen.queryByText("Private editor")).not.toBeInTheDocument();
     expect(mockRouterPush).toHaveBeenCalledWith("/");
   });

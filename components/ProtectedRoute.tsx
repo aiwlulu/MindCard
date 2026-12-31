@@ -1,7 +1,6 @@
 "use client";
 import React, { useContext, useEffect } from "react";
 import { authContext } from "@/lib/store/auth-context";
-import Authentication from "@/components/Authentication";
 import { usePathname, useRouter } from "next/navigation";
 import Loading from "@/app/loading";
 
@@ -17,7 +16,7 @@ export default function ProtectedRoute({
 
   useEffect(() => {
     if (!isPublicRoute && !loading && !user) {
-      router.push("/");
+      router.replace("/");
     }
   }, [isPublicRoute, user, loading, router]);
 
@@ -25,12 +24,9 @@ export default function ProtectedRoute({
     return <>{children}</>;
   }
 
-  if (loading) {
+  // Show the loader while redirecting, so sign-out never flashes the login form
+  if (loading || !user) {
     return <Loading />;
-  }
-
-  if (!user) {
-    return <Authentication />;
   }
 
   return <>{children}</>;
