@@ -26,8 +26,6 @@ describe("ThemeToggle colors", () => {
       "Neutral colors",
       "Slate colors",
       "Stone colors",
-      "Calm Blue colors",
-      "Classic colors",
     ]);
     expect(screen.getByRole("menuitem", { name: "Neutral colors" })).toHaveClass("is-selected");
   });
@@ -41,13 +39,13 @@ describe("ThemeToggle colors", () => {
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change theme" })));
     await act(async () =>
-      fireEvent.click(screen.getByRole("menuitem", { name: "Classic colors" }))
+      fireEvent.click(screen.getByRole("menuitem", { name: "Stone colors" }))
     );
-    expect(document.documentElement.dataset.palette).toBe("classic");
-    expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe("classic");
+    expect(document.documentElement.dataset.palette).toBe("stone");
+    expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe("stone");
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change theme" })));
-    expect(screen.getByRole("menuitem", { name: "Classic colors" })).toHaveClass("is-selected");
+    expect(screen.getByRole("menuitem", { name: "Stone colors" })).toHaveClass("is-selected");
 
     await act(async () =>
       fireEvent.click(screen.getByRole("menuitem", { name: "Neutral colors" }))

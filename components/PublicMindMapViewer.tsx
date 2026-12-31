@@ -10,7 +10,6 @@ import {
 } from "@/lib/mindmap/layout";
 import {
   getBranchColor,
-  getBranchLineColor,
   getBranchStrokeWidth,
   isFilledTopic,
 } from "@/lib/mindmap/colors";
@@ -266,7 +265,7 @@ export default function PublicMindMapViewer({ root: sourceRoot }: PublicMindMapV
                 key={`${edge.parentId}-${edge.childId}`}
                 d={connectorPath(edge.startX, edge.startY, edge.endX, edge.endY)}
                 fill="none"
-                stroke={getBranchLineColor(edge.branchIndex, edge.depth, theme, palette)}
+                stroke={getBranchColor(edge.branchIndex, edge.depth, theme, palette)}
                 strokeWidth={getBranchStrokeWidth(edge.depth)}
                 className="mindmap-edge"
               />

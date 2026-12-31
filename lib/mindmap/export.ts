@@ -8,7 +8,6 @@ import {
 } from "./layout";
 import {
   getBranchColor,
-  getBranchLineColor,
   getBranchStrokeWidth,
   getMapPalette,
   isFilledTopic,
@@ -39,7 +38,7 @@ export function buildMindmapSvg(
   const layout = layoutMindmap(root);
   const edgeMarkup = layout.edges
     .map((edge) => {
-      const branchColor = getBranchLineColor(
+      const branchColor = getBranchColor(
         edge.branchIndex,
         edge.depth,
         theme,

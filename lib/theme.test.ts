@@ -54,7 +54,10 @@ describe("color palettes", () => {
 
   it("defaults to Neutral, lists palettes by recommendation and ignores unknown values", () => {
     expect(DEFAULT_PALETTE).toBe("neutral");
-    expect(PALETTE_NAMES).toEqual(["neutral", "slate", "stone", "calm", "classic"]);
+    expect(PALETTE_NAMES).toEqual(["neutral", "slate", "stone"]);
+    // Retired palettes fall back to the default.
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, "calm");
+    expect(readStoredPalette()).toBe("neutral");
     expect(readStoredPalette()).toBe("neutral");
     window.localStorage.setItem(PALETTE_STORAGE_KEY, "neon");
     expect(readStoredPalette()).toBe("neutral");
@@ -62,10 +65,10 @@ describe("color palettes", () => {
     expect(readStoredPalette()).toBe("stone");
   });
 
-  it("stores Classic and clears the key when returning to the default", () => {
-    writeStoredPalette("classic");
-    expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe("classic");
-    expect(readStoredPalette()).toBe("classic");
+  it("stores a chosen palette and clears the key when returning to the default", () => {
+    writeStoredPalette("stone");
+    expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe("stone");
+    expect(readStoredPalette()).toBe("stone");
 
     writeStoredPalette("neutral");
     expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBeNull();
@@ -81,6 +84,10 @@ describe("color palettes", () => {
       boot();
       expect(document.documentElement.dataset.palette).toBe(name);
     }
+
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, "classic");
+    boot();
+    expect(document.documentElement.dataset.palette).toBe("neutral");
 
     window.localStorage.setItem(PALETTE_STORAGE_KEY, "<script>");
     boot();

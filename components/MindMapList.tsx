@@ -19,7 +19,6 @@ import {
 import MindMapLoader from "./MindMapLoader";
 import {
   getBranchColor,
-  getBranchLineColor,
   getMapPalette,
 } from "@/lib/mindmap/colors";
 import { useTheme } from "@/lib/store/theme-context";
@@ -456,9 +455,6 @@ function MapPreview({
   const height = shown.length * PREVIEW_ROW + (shown.length - 1) * PREVIEW_GAP;
   const rootY = height / 2;
   const colors = shown.map((_, index) => getBranchColor(index, 1, theme, palette));
-  const lineColors = shown.map((_, index) =>
-    getBranchLineColor(index, 1, theme, palette)
-  );
 
   return (
     <div className={`mindmap-list-thumb${hiddenCount > 0 ? " has-more" : ""}`}>
@@ -475,7 +471,7 @@ function MapPreview({
             <path
               key={index}
               d={`M14 ${rootY} C28 ${rootY} 24 ${y} ${PREVIEW_LINK_WIDTH} ${y}`}
-              stroke={lineColors[index]}
+              stroke={colors[index]}
             />
           );
         })}

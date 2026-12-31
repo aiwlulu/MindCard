@@ -47,16 +47,10 @@ export function applyTheme(theme: ResolvedTheme): void {
   document.documentElement.style.colorScheme = theme;
 }
 
-export type PaletteName = "neutral" | "slate" | "stone" | "calm" | "classic";
+export type PaletteName = "neutral" | "slate" | "stone";
 
 /** Menu order: most recommended first. */
-export const PALETTE_NAMES: readonly PaletteName[] = [
-  "neutral",
-  "slate",
-  "stone",
-  "calm",
-  "classic",
-];
+export const PALETTE_NAMES: readonly PaletteName[] = ["neutral", "slate", "stone"];
 
 export const PALETTE_STORAGE_KEY = "mindcard:palette";
 export const DEFAULT_PALETTE: PaletteName = "neutral";
