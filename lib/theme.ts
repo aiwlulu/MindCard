@@ -47,13 +47,22 @@ export function applyTheme(theme: ResolvedTheme): void {
   document.documentElement.style.colorScheme = theme;
 }
 
-export type PaletteName = "calm" | "classic";
+export type PaletteName = "neutral" | "slate" | "stone" | "calm" | "classic";
+
+/** Menu order: most recommended first. */
+export const PALETTE_NAMES: readonly PaletteName[] = [
+  "neutral",
+  "slate",
+  "stone",
+  "calm",
+  "classic",
+];
 
 export const PALETTE_STORAGE_KEY = "mindcard:palette";
-export const DEFAULT_PALETTE: PaletteName = "calm";
+export const DEFAULT_PALETTE: PaletteName = "neutral";
 
 export function isPaletteName(value: unknown): value is PaletteName {
-  return value === "calm" || value === "classic";
+  return typeof value === "string" && (PALETTE_NAMES as readonly string[]).includes(value);
 }
 
 export function readStoredPalette(): PaletteName {
@@ -91,7 +100,7 @@ export function readDocumentPalette(): PaletteName {
 }
 
 /** Runs before hydration so the first paint already uses the saved theme and palette. */
-export const THEME_BOOT_SCRIPT = `(function(){var d=document.documentElement;try{var p=localStorage.getItem("${PALETTE_STORAGE_KEY}");d.dataset.palette=p==="calm"||p==="classic"?p:"${DEFAULT_PALETTE}";}catch(e){d.dataset.palette="${DEFAULT_PALETTE}";}try{var k="${THEME_STORAGE_KEY}";var s=localStorage.getItem(k);var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.dataset.theme=t;d.style.colorScheme=t;}catch(e){d.dataset.theme="light";}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){var d=document.documentElement;try{var p=localStorage.getItem("${PALETTE_STORAGE_KEY}");d.dataset.palette=${JSON.stringify(PALETTE_NAMES)}.indexOf(p)>-1?p:"${DEFAULT_PALETTE}";}catch(e){d.dataset.palette="${DEFAULT_PALETTE}";}try{var k="${THEME_STORAGE_KEY}";var s=localStorage.getItem(k);var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.dataset.theme=t;d.style.colorScheme=t;}catch(e){d.dataset.theme="light";}})();`;
 
 export function readDocumentTheme(): ResolvedTheme {
   if (typeof document === "undefined") return "light";

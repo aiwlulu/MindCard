@@ -48,8 +48,18 @@ describe("mind map exports", () => {
     expect(svg).toContain('target="_blank"');
   });
 
-  it("draws Calm Blue by default with dark labels and darker first-level lines", () => {
+  it("draws Neutral by default with white first-level labels", () => {
     const svg = buildMindmapSvg(root);
+
+    expect(svg).toContain('fill="#fafafa"');
+    expect(svg).toContain('stroke="#2563eb"');
+    expect(svg).toContain('fill="#18181b"');
+    expect(svg).toContain('font-family="Figtree,');
+    expect(svg).not.toContain("#509ee3");
+  });
+
+  it("draws Calm Blue with dark labels and darker first-level lines", () => {
+    const svg = buildMindmapSvg(root, { palette: "calm" });
 
     expect(svg).toContain('fill="#f9fbfc"');
     expect(svg).toContain('fill="#88bf4d"');

@@ -672,12 +672,12 @@ describe("MindMap editor", () => {
       '[data-node-depth="2"] .mindmap-node-underline'
     );
 
-    // Default Calm Blue: blue branch keeps one shade from root to leaves.
-    expect(edges[0]).toHaveAttribute("stroke", "#509ee3");
+    // Default Neutral: blue branch keeps one shade down to its second level.
+    expect(edges[0]).toHaveAttribute("stroke", "#2563eb");
     expect(edges[0]).toHaveAttribute("stroke-width", "3");
-    expect(edges[1]).toHaveAttribute("stroke", "#509ee3");
+    expect(edges[1]).toHaveAttribute("stroke", "#2563eb");
     expect(edges[1]).toHaveAttribute("stroke-width", "2");
-    expect(underline).toHaveAttribute("stroke", "#509ee3");
+    expect(underline).toHaveAttribute("stroke", "#2563eb");
     expect(underline).toHaveAttribute("stroke-width", "2");
   });
 

@@ -15,9 +15,9 @@ scope for that change. Roughly ordered by expected impact.
       of the per-character estimate in `getEditingBoxSize` so CJK and long
       English lines never overflow the pill.
 - [ ] **Minimap** in the bottom-left for maps wider than the pane.
-- [ ] **Multiple map themes.** Calm Blue (default, adapted from Metabase's
-      open-source palette) and Classic ship as a per-browser choice in the
-      theme menu (2027-01-01). Still open: more presets and a per-map setting.
+- [ ] **Multiple map themes.** Neutral (default), Slate, Stone, Calm Blue
+      (from Metabase's open-source palette) and Classic ship as a per-browser
+      choice in the theme menu (2027-01-01). Still open: a per-map setting.
 - [ ] **Left-growing / balanced layout** so large maps can grow on both sides
       of the root like XMind.
 - [ ] **Topic notes and icons.** Optional note text and a small icon picker per
@@ -53,7 +53,7 @@ scope for that change. Roughly ordered by expected impact.
 - [ ] Replace the `react-icons` and `sweetalert2` dependencies: icons are now
       inline, and the confirm dialog could be a small Headless UI `Dialog`
       styled by the theme tokens.
-- [ ] Load Inter through `next/font` once CI network access is confirmed, so
-      typography matches across operating systems.
+- [x] Self-host Figtree through `next/font/local` (no network at build) so
+      typography matches across operating systems (2027-01-01).
 - [ ] Visual regression tests (Playwright screenshots of landing, library,
       editor in both themes) in CI.

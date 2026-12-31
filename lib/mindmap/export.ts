@@ -22,7 +22,7 @@ export { convertToMarkdown } from "./markdown";
 
 const MAX_PNG_DIMENSION = 16_384;
 const FONT_STACK =
-  "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif";
+  "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif";
 
 export interface ExportOptions {
   theme?: ResolvedTheme;

@@ -12,8 +12,11 @@ const OPTIONS: { value: ThemePreference; label: string; Icon: typeof SunIcon }[]
   { value: "system", label: "System", Icon: MonitorIcon },
 ];
 
-// Swatches preview each palette's first branch colours.
+// Most recommended first; swatches preview each palette's first branch colours.
 const PALETTES: { value: PaletteName; label: string; swatch: string[] }[] = [
+  { value: "neutral", label: "Neutral", swatch: ["#2563eb", "#059669", "#7c3aed"] },
+  { value: "slate", label: "Slate", swatch: ["#4f46e5", "#0284c7", "#0f766e"] },
+  { value: "stone", label: "Stone", swatch: ["#0f766e", "#b45309", "#e11d48"] },
   { value: "calm", label: "Calm Blue", swatch: ["#509ee3", "#88bf4d", "#f9d45c"] },
   { value: "classic", label: "Classic", swatch: ["#4f5bd5", "#e35d73", "#2fa37a"] },
 ];

@@ -2,6 +2,7 @@ import React from "react";
 import RootLayout from "./layout";
 
 jest.mock("./globals.css", () => ({}));
+jest.mock("next/font/local", () => () => ({ variable: "font-figtree-var" }));
 jest.mock("./head", () => () => null);
 jest.mock("@/components/ToastProvider", () => () => null);
 jest.mock("@/components/Navigation", () => () => null);
@@ -24,5 +25,13 @@ describe("RootLayout", () => {
     }) as React.ReactElement<{ "data-scroll-behavior"?: string }>;
 
     expect(layout.props["data-scroll-behavior"]).toBe("smooth");
+  });
+
+  it("exposes the self-hosted Figtree variable on the document", () => {
+    const layout = RootLayout({
+      children: <main>Content</main>,
+    }) as React.ReactElement<{ className?: string }>;
+
+    expect(layout.props.className).toBe("font-figtree-var");
   });
 });
