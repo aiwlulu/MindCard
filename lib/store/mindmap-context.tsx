@@ -23,6 +23,7 @@ import {
   writeBatch,
 } from "firebase/firestore/lite";
 import { toast } from "react-toastify";
+import { downloadBlob } from "@/lib/utils/download";
 import { db } from "@/lib/firebase";
 import { authContext } from "./auth-context";
 import {
@@ -421,16 +422,6 @@ export function MindmapProvider({ children }: { children: React.ReactNode }) {
   return (
     <MindmapContext.Provider value={value}>{children}</MindmapContext.Provider>
   );
-}
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  // Revoking in the same tick can cancel the download in Firefox and Safari
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function getMindmapSaveErrorMessage(error: unknown): string {

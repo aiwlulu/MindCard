@@ -24,6 +24,7 @@ import {
   setAllBranchesCollapsed,
   updateNode,
 } from "@/lib/mindmap/tree";
+import { downloadBlob } from "@/lib/utils/download";
 import { toPublicMindmapNode } from "@/lib/mindmap/public";
 import { useTheme } from "@/lib/store/theme-context";
 import type { PaletteName, ResolvedTheme } from "@/lib/theme";
@@ -407,11 +408,3 @@ function PublicNode({
   );
 }
 
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
