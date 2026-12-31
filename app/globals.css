@@ -1891,11 +1891,16 @@ kbd {
   white-space: nowrap;
 }
 
-.mindmap-list-delete {
+.mindmap-list-card-actions {
   position: absolute;
   top: 0.55rem;
   right: 0.55rem;
   z-index: 1;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.mindmap-list-card-action {
   display: grid;
   width: 1.85rem;
   height: 1.85rem;
@@ -1908,10 +1913,17 @@ kbd {
     color var(--duration-fast) ease, background-color var(--duration-fast) ease;
 }
 
-.mindmap-list-slot:hover .mindmap-list-delete,
-.mindmap-list-slot:focus-within .mindmap-list-delete,
-.mindmap-list-delete:focus-visible {
+.mindmap-list-slot:hover .mindmap-list-card-action,
+.mindmap-list-slot:focus-within .mindmap-list-card-action,
+.mindmap-list-card-action:focus-visible {
   opacity: 1;
+}
+
+.mindmap-list-card-action:not(.mindmap-list-delete):hover,
+.mindmap-list-card-action:not(.mindmap-list-delete):focus-visible {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  outline: none;
 }
 
 .mindmap-list-delete:hover,
@@ -2121,7 +2133,7 @@ kbd {
     margin-left: auto;
   }
 
-  .mindmap-list-delete {
+  .mindmap-list-card-action {
     opacity: 1;
   }
 

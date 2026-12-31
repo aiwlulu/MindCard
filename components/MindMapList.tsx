@@ -13,6 +13,7 @@ import {
   LockIcon,
   PlusIcon,
   SearchIcon,
+  DuplicateIcon,
   TrashIcon,
 } from "./Icons";
 import MindMapLoader from "./MindMapLoader";
@@ -70,6 +71,7 @@ interface MindMapListProps {
   isLoading?: boolean;
   onMindMapCreate: () => void;
   onDeleteMindMap: (id: string) => void;
+  onDuplicateMindMap?: (id: string) => void;
   onTogglePublic: (id: string, isPublic: boolean) => void;
   onCopyPublicLink: (id: string) => void;
 }
@@ -79,6 +81,7 @@ function MindMapList({
   isLoading = false,
   onMindMapCreate,
   onDeleteMindMap,
+  onDuplicateMindMap,
   onTogglePublic,
   onCopyPublicLink,
 }: MindMapListProps) {
@@ -316,18 +319,34 @@ function MindMapList({
                 <h2>{map.title}</h2>
               </div>
             </button>
-            <button
-              type="button"
-              className="mindmap-list-delete"
-              aria-label={`Delete ${map.title}`}
-              title="Delete"
-              onClick={(event) => {
-                event.stopPropagation();
-                handleDelete(map.id);
-              }}
-            >
-              <TrashIcon size={15} />
-            </button>
+            <div className="mindmap-list-card-actions">
+              {onDuplicateMindMap ? (
+                <button
+                  type="button"
+                  className="mindmap-list-card-action"
+                  aria-label={`Duplicate ${map.title}`}
+                  title="Duplicate"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onDuplicateMindMap(map.id);
+                  }}
+                >
+                  <DuplicateIcon size={15} />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="mindmap-list-card-action mindmap-list-delete"
+                aria-label={`Delete ${map.title}`}
+                title="Delete"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(map.id);
+                }}
+              >
+                <TrashIcon size={15} />
+              </button>
+            </div>
             <div className="mindmap-list-foot">
               <p className="mindmap-list-date" aria-label={`Updated ${map.description}`}>
                 <ClockIcon size={12} />

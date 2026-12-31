@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useRef, useState, useContext } from "react";
 import { useRouter } from "next/navigation";
 import MindMapList from "@/components/MindMapList";
 import {
@@ -14,7 +14,8 @@ import { toast } from "react-toastify";
 import { db } from "@/lib/firebase";
 import { authContext } from "@/lib/store/auth-context";
 import { MindmapContext } from "@/lib/store/mindmap-context";
-import { normalizeMindmapData } from "@/lib/mindmap/tree";
+import { normalizeMindmapData, serializeMindmapData } from "@/lib/mindmap/tree";
+import { stripBoldMarkers } from "@/lib/mindmap/richtext";
 import { toPublicMindmapData } from "@/lib/mindmap/public";
 import { formatShortDate } from "@/lib/utils/relative-date";
 import type { MindmapListItem } from "@/lib/types";
@@ -75,6 +76,50 @@ export default function MindmapPage() {
       router.push(`/mindmap/${docRef.id}`);
     } catch {
       toast.error("Unable to create the mind map. Please try again.");
+    }
+  };
+
+  // One copy per click, even if the button is pressed again while saving.
+  const duplicatingRef = useRef(new Set<string>());
+
+  const duplicateMindMap = async (id: string) => {
+    if (!user) {
+      toast.error("Sign in to duplicate a mind map.");
+      return;
+    }
+    if (duplicatingRef.current.has(id)) return;
+    duplicatingRef.current.add(id);
+    try {
+      const source = await getDoc(doc(db, "mindmaps", id));
+      if (!source.exists()) throw new Error("Mind map not found");
+      const normalized = normalizeMindmapData((source.data() as { data?: unknown }).data);
+      const copy = {
+        nodeData: { ...normalized.nodeData, topic: `${normalized.nodeData.topic} (copy)` },
+      };
+      // Copies start private; the public link stays with the original.
+      const docRef = await addDoc(collection(db, "mindmaps"), {
+        data: serializeMindmapData(copy),
+        userId: user.uid,
+        isPublic: false,
+        createdAt: serverTimestamp(),
+      });
+      const item: MindmapListItem = {
+        id: docRef.id,
+        title: copy.nodeData.topic,
+        createdAt: null,
+        updatedAt: null,
+        isPublic: false,
+        description: formatShortDate(new Date()),
+        branches: (copy.nodeData.children ?? [])
+          .map((child) => stripBoldMarkers(child.topic ?? "").trim())
+          .filter(Boolean),
+      };
+      setMindMaps((current) => [item, ...current]);
+      toast("Mind map duplicated.", { autoClose: 1200 });
+    } catch {
+      toast.error("Unable to duplicate the mind map.");
+    } finally {
+      duplicatingRef.current.delete(id);
     }
   };
 
@@ -145,6 +190,7 @@ export default function MindmapPage() {
       isLoading={isLoading}
       onMindMapCreate={() => void handleMindMapCreate()}
       onDeleteMindMap={(id) => void deleteMindMap(id)}
+      onDuplicateMindMap={(id) => void duplicateMindMap(id)}
       onTogglePublic={(id, isPublic) => void togglePublicSharing(id, isPublic)}
       onCopyPublicLink={(id) => void copyPublicLink(id)}
     />

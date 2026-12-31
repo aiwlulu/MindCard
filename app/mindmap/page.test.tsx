@@ -46,11 +46,13 @@ jest.mock("@/components/MindMapList", () =>
     isLoading,
     onTogglePublic,
     onDeleteMindMap,
+    onDuplicateMindMap,
   }: {
-    mindMaps: Array<{ id: string; isPublic?: boolean }>;
+    mindMaps: Array<{ id: string; title?: string; isPublic?: boolean }>;
     isLoading: boolean;
     onTogglePublic: (id: string, isPublic: boolean) => void;
     onDeleteMindMap: (id: string) => void;
+    onDuplicateMindMap: (id: string) => void;
   }) {
     if (isLoading) return <div role="status">Loading mind maps…</div>;
 
@@ -62,6 +64,14 @@ jest.mock("@/components/MindMapList", () =>
         <button onClick={() => onDeleteMindMap(mindMaps[0].id)}>
           Delete test map
         </button>
+        <button onClick={() => onDuplicateMindMap(mindMaps[mindMaps.length - 1].id)}>
+          Duplicate test map
+        </button>
+        <ul aria-label="Listed maps">
+          {mindMaps.map((map) => (
+            <li key={map.id}>{map.title}</li>
+          ))}
+        </ul>
       </>
     ) : (
       <div>No maps</div>
@@ -201,5 +211,46 @@ describe("Mindmap folder public sharing", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading mind maps");
     expect(screen.queryByText("No maps")).not.toBeInTheDocument();
+  });
+
+  it("duplicates a map once as a private copy and lists it first", async () => {
+    const mockAddDoc = (jest.requireMock("firebase/firestore/lite") as {
+      addDoc: jest.Mock;
+    }).addDoc;
+    let finishAdd: (value: { id: string }) => void = () => {};
+    mockAddDoc.mockReset().mockImplementation(
+      () => new Promise((resolve) => (finishAdd = resolve))
+    );
+
+    await act(async () => {
+      render(
+        <authContext.Provider
+          value={{ user: { uid: "user-1" } as never, loading: false } as never}
+        >
+          <MindmapContext.Provider value={context}>
+            <MindmapPage />
+          </MindmapContext.Provider>
+        </authContext.Provider>
+      );
+    });
+
+    const duplicate = screen.getByRole("button", { name: "Duplicate test map" });
+    await act(async () => {
+      fireEvent.click(duplicate);
+      fireEvent.click(duplicate);
+    });
+    await act(async () => finishAdd({ id: "map-copy" }));
+
+    await waitFor(() => expect(mockToast).toHaveBeenCalledWith("Mind map duplicated.", expect.anything()));
+    expect(mockAddDoc).toHaveBeenCalledTimes(1);
+    const written = mockAddDoc.mock.calls[0][1];
+    expect(written).toMatchObject({ userId: "user-1", isPublic: false, createdAt: "SERVER_TIMESTAMP" });
+    expect(JSON.stringify(written.data)).toContain("Test map (copy)");
+    // Card links inside the map are kept in the private copy.
+    expect(JSON.stringify(written.data)).toContain("secret-map");
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Test map (copy)",
+      "Test map",
+    ]);
   });
 });

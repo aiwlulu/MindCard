@@ -32,7 +32,8 @@ scope for that change. Roughly ordered by expected impact.
 
 ## Library
 
-- [ ] **Rename and duplicate** from the card menu; bulk select for delete.
+- [ ] **Duplicate** ships as a card button (2027-01-01); rename stays in the
+      editor (edit the root topic). Still open: bulk select for delete.
 - [ ] **List view toggle** for people with many maps.
 
 ## Landing and auth

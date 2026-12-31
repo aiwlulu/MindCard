@@ -345,6 +345,15 @@ export const CopyIcon = createIcon(
   </>
 );
 
+export const DuplicateIcon = createIcon(
+  "duplicate",
+  <>
+    <rect x="8" y="8" width="14" height="14" rx="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    <path d="M15 12v6M12 15h6" />
+  </>
+);
+
 export const ShareIcon = createIcon(
   "share",
   <>
